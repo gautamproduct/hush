@@ -9,7 +9,7 @@ async function bench(){
   const[{LANGS,langName,detect,translateAll,downloadMB,isRough,cancel},{ACCEPT,translateFile}]=await Promise.all([import('./translate.js'),import('./docs.js')]);
   const from=$('#from'),to=$('#to'),inp=$('#in'),out=$('#out'),go=$('#go'),st=$('#status'),bar=$('#progress'),files=$('#files'),res=$('#fileout');let list=[],busy=false;
   from.append(...LANGS.map(([v,l])=>h('option',{value:v},l)));to.append(...LANGS.map(([v,l])=>h('option',{value:v},l)));
-  const nav=navigator.language.slice(0,2);to.value=LANGS.some(l=>l[0]===nav)&&nav!=='en'?nav:'es';
+  const nav=navigator.language.slice(0,2);to.value=LANGS.some(l=>l[0]===nav)&&nav!=='en'?nav:/-IN$/i.test(navigator.language)?'hi':'es';
   const src=()=>from.value==='auto'?(inp.value.trim()?detect(inp.value):null):from.value;
   const say=(t,err)=>{st.textContent=t;st.classList.toggle('error',!!err)};
   const refresh=()=>{$('#count').textContent=inp.value.length?inp.value.length.toLocaleString()+' characters':'';go.disabled=!busy&&!list.length&&!inp.value.trim();$('#clear').hidden=!inp.value&&!list.length;$('#bench').classList.toggle('hasfiles',!!list.length);

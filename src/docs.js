@@ -34,7 +34,7 @@ export function csvRows(s,sep=','){const rows=[[]];let c='',q=false;for(let i=0;
 export const csvText=rows=>rows.map(r=>r.map(c=>/[",\n]/.test(c)?`"${String(c).replace(/"/g,'""')}"`:c).join(',')).join('\n');
 export async function ocr(c,lang,on){
   const{createWorker}=await import('tesseract.js');
-  const L={en:'eng',de:'deu',es:'spa',fr:'fra',it:'ita',pt:'por',nl:'nld',ru:'rus',uk:'ukr',pl:'pol',hi:'hin',bn:'ben',ta:'tam',gu:'guj',kn:'kan',ml:'mal',mr:'mar',pa:'pan',ur:'urd',ar:'ara',fa:'fas',he:'heb',ja:'jpn',ko:'kor',zh:'chi_sim',th:'tha',vi:'vie',tr:'tur',el:'ell',cs:'ces',sv:'swe',da:'dan',fi:'fin',no:'nor',hu:'hun',ro:'ron',bg:'bul',id:'ind'}[lang]||'eng';
+  const L={en:'eng',de:'deu',es:'spa',fr:'fra',it:'ita',pt:'por',nl:'nld',ru:'rus',uk:'ukr',pl:'pol',hi:'hin',bn:'ben',ta:'tam',te:'tel',as:'asm',or:'ori',ne:'nep',sa:'san',mai:'hin',doi:'hin',brx:'hin',kok:'mar',mni:'ben',sd:'snd',gu:'guj',kn:'kan',ml:'mal',mr:'mar',pa:'pan',ur:'urd',ar:'ara',fa:'fas',he:'heb',ja:'jpn',ko:'kor',zh:'chi_sim',th:'tha',vi:'vie',tr:'tur',el:'ell',cs:'ces',sv:'swe',da:'dan',fi:'fin',no:'nor',hu:'hun',ro:'ron',bg:'bul',id:'ind'}[lang]||'eng';
   const w=await createWorker(L,1,{logger:m=>on?.({note:m.status==='recognizing text'?'Reading scanned text':'Getting text recognition ready'})});
   try{const{data}=await w.recognize(c,{},{blocks:true});return(data.blocks||[]).flatMap(b=>b.paragraphs.map(p=>({s:p.text.replace(/-\n/g,'').replace(/\s+/g,' ').trim(),x:p.bbox.x0,y:p.bbox.y0,w:p.bbox.x1-p.bbox.x0,h:p.bbox.y1-p.bbox.y0,n:p.lines.length,size:(p.bbox.y1-p.bbox.y0)/p.lines.length*.8}))).filter(b=>b.s)}
   finally{await w.terminate()}
