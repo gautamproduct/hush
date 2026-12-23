@@ -14,7 +14,7 @@ const CSP="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-HASH
 const theme="try{if(localStorage.theme)document.documentElement.dataset.theme=localStorage.theme}catch{}";
 const{createHash}=await import('crypto');const csp=CSP.replace('HASH',createHash('sha256').update(theme).digest('base64'));
 const logo='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="10" width="28" height="12" rx="3.5" fill="currentColor"/></svg>';
-fs.writeFileSync('docs/icon.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#171612"/><rect x="6" y="12" width="20" height="8" rx="2.5" fill="#f7f5f0"/></svg>');
+fs.writeFileSync('docs/icon.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1f45c4"/><rect x="6" y="12" width="20" height="8" rx="2.5" fill="#fff"/></svg>');
 const POP=['compress-pdf','merge-pdf','sign-pdf','redact-pdf','pdf-to-word','edit-pdf-text','jpg-to-pdf','protect-pdf','split-pdf','organize-pdf','form-filler','pdf-to-excel'].map(i=>TOOLS.find(t=>t.id===i));
 function page(path,title,desc,main,ld,index=true,top=''){
   if(index)urls.push(path);const cur=p=>path.startsWith(p)?' aria-current="page"':'';
