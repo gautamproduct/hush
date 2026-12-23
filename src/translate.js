@@ -37,12 +37,12 @@ export function detect(text){
   if(/[ٹڈڑےں]/.test(s))return'ur';
   const words=s.toLowerCase().match(/\p{L}+/gu)||[];
   const W={en:'the and of to is in for with this that you are on',de:'der die das und ist nicht ein eine mit für den von zu ich sie',es:'el la los las de que y en un una por con para es',fr:'le la les des et est un une dans pour que vous je du',it:'il lo gli di che è un una per con della sono non',pt:'o os as do da que e em um uma para com não é',nl:'de het een en van is niet dat op te met voor'};
-  let best='',n=0;for(const k in W){const set=new Set(W[k].split(' '));const c=words.filter(w=>set.has(w)).length;if(c>n){n=c;best=k}}
-  if(n&&n>=words.length*.15)return best;
-  const all=francAll(s,{minLength:3});
   // Letter statistics mislead on a few Latin-script words, so short text is judged by everyday and document words.
   if(words.join('').length<120&&/^[\u0000-\u024f\u1e00-\u1eff\s\p{P}\p{S}]*$/u.test(s)){let top='',m=0;for(const k in W){const f=W[k].split(' '),d=SHORT[k].split(' '),c=words.reduce((n,w)=>n+(d.includes(w)?2:f.includes(w)?1:0),0);if(c>m){m=c;top=k}}
     if(m)return top;if(!/[^\u0000-\u007f\u2010-\u203a₹€£]/.test(s))return'en'}
+  let best='',n=0;for(const k in W){const set=new Set(W[k].split(' '));const c=words.filter(w=>set.has(w)).length;if(c>n){n=c;best=k}}
+  if(n&&n>=words.length*.15)return best;
+  const all=francAll(s,{minLength:3});
   for(const[c]of all){if(c==='und')break;let l=new Intl.Locale(c).language;l={nb:'no',nn:'no',arb:'ar',pes:'fa',cmn:'zh'}[l]||l;if(BIG.includes(l))return l}
   return best||'en';
 }
