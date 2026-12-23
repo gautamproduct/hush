@@ -5,7 +5,6 @@ import {doc} from './demo.js';
 import SAMPLE from './sample.json';
 const $=s=>document.querySelector(s);
 const root=document.documentElement;
-$('#theme').onclick=()=>{const d=(root.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark'?'light':'dark';root.dataset.theme=d;try{localStorage.theme=d}catch{}};
 const find=$('#find');if(find)find.oninput=()=>{const q=find.value.trim().toLowerCase();let n=0;document.querySelectorAll('.cat').forEach(c=>{let k=0;c.querySelectorAll('li').forEach(l=>{const ok=l.textContent.toLowerCase().includes(q);l.hidden=!ok;k+=ok});c.hidden=!k;n+=k});$('#none').hidden=!!n};
 const chips=$('#cats');if(chips)chips.onclick=e=>{const b=e.target.closest('button');if(!b)return;chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.cat').forEach(c=>c.classList.toggle('off',!!b.dataset.c&&c.dataset.c!==b.dataset.c))};
 const pair=$('#pair');if(pair){const r=pair.querySelector('input');r.oninput=()=>pair.style.setProperty('--x',r.value+'%');$('#demotabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#demotabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));pair.querySelector('.after').innerHTML=doc(SAMPLE[b.dataset.l],b.dataset.l);$('#lab').textContent=b.textContent}}
