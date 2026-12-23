@@ -2,7 +2,7 @@ import {francAll} from 'franc-min';
 import {INDIC} from './indic.js';
 const BIG='af am ar ast az ba be bg bn br bs ca ceb cs cy da de el en es et fa ff fi fr fy ga gd gl gu ha he hi hr ht hu hy id ig ilo is it ja jv ka kk km kn ko lb lg ln lo lt lv mg mk ml mn mr ms my ne nl no ns oc or pa pl ps pt ro ru sd si sk sl so sq sr ss su sv sw ta th tl tn tr uk ur uz vi wo xh yi yo zh zu'.split(' ');
 const dn=new Intl.DisplayNames('en',{type:'language'});
-const NAME={ns:'Northern Sotho',mni:'Manipuri (Bengali script)',ks:'Kashmiri',kok:'Konkani',sat:'Santali',or:'Odia'};
+const NAME={ns:'Northern Sotho',mni:'Manipuri',brx:'Bodo',bn:'Bengali',doi:'Dogri',mai:'Maithili',sa:'Sanskrit',ks:'Kashmiri',kok:'Konkani',sat:'Santali',or:'Odia'};
 export const LANGS=[...new Set([...BIG,...Object.keys(INDIC)])].map(c=>[c,NAME[c]||dn.of(c)]).sort((a,b)=>a[1].localeCompare(b[1]));
 export const langName=c=>LANGS.find(l=>l[0]===c)?.[1]||c;
 const TO=new Set('ar cs da de es et fi fr hi hu id it ja ko nl pl ru sv th uk vi zh af xh'.split(' '));
@@ -22,7 +22,10 @@ export function route(s,t){
   return r.every(Boolean)?r:[{model:'m2m100_418M',src:s,tgt:t}];
 }
 export const downloadMB=(s,t)=>route(s,t).reduce((n,r)=>n+(r.model==='indic-out'?310:r.model==='indic-in'?265:r.model.startsWith('m2m')?640:r.model.includes('big')?240:110),0);
+export async function isReady(s,t){try{const urls=[];for(const n of await caches.keys())for(const r of await(await caches.open(n)).keys())urls.push(r.url);
+  return route(s,t).every(r=>r.model.startsWith('indic')?urls.some(u=>u.includes(r.model==='indic-out'?'en-indic-dist':'indic-en-dist')&&u.endsWith('decoder_shared.onnx.data')):urls.some(u=>u.includes('/'+r.model+'/')&&/decoder.*onnx/.test(u))&&urls.some(u=>u.includes('/'+r.model+'/')&&/encoder.*onnx/.test(u)))}catch{return false}}
 export const isRough=(s,t)=>route(s,t).some(r=>r.model.startsWith('m2m'));
+const SHORT={en:'hello hi good morning evening night thanks thank please yes no name date address signature total amount invoice receipt agreement lease rent payment due page letter notice public pay your my we our',de:'hallo guten morgen tag abend danke bitte ja nein datum adresse unterschrift betrag rechnung nummer vertrag miete zahlung seite brief gesamt wir',es:'hola buenos buenas días dias tardes noches gracias favor sí fecha dirección firma importe factura número contrato alquiler pago página carta nombre amigo dónde está',fr:'bonjour bonsoir merci oui non nom adresse montant facture numéro contrat loyer paiement lettre tout monde voudrais nous',it:'ciao buongiorno buonasera grazie sì nome data indirizzo firma importo fattura numero contratto affitto pagamento pagina lettera tutti',pt:'olá bom boa dia tarde noite obrigado obrigada sim não nome endereço assinatura valor fatura contrato aluguel pagamento página carta',nl:'hallo goedemorgen goedendag dank bedankt alstublieft ja nee naam datum adres handtekening bedrag factuur nummer huur betaling pagina brief allemaal wij'};
 export function detect(text){
   const s=text.slice(0,3000);
   for(const[re,c]of[[/[\u3040-\u30ff]/,'ja'],[/[\uac00-\ud7af]/,'ko'],[/[\u4e00-\u9fff]/,'zh'],[/[\u0e00-\u0e7f]/,'th'],[/[\u0370-\u03ff]/,'el'],[/[\u0590-\u05ff]/,'he']])if((s.match(new RegExp(re,'g'))||[]).length>s.length*.15)return c;
@@ -36,7 +39,11 @@ export function detect(text){
   const W={en:'the and of to is in for with this that you are on',de:'der die das und ist nicht ein eine mit für den von zu ich sie',es:'el la los las de que y en un una por con para es',fr:'le la les des et est un une dans pour que vous je du',it:'il lo gli di che è un una per con della sono non',pt:'o os as do da que e em um uma para com não é',nl:'de het een en van is niet dat op te met voor'};
   let best='',n=0;for(const k in W){const set=new Set(W[k].split(' '));const c=words.filter(w=>set.has(w)).length;if(c>n){n=c;best=k}}
   if(n&&n>=words.length*.15)return best;
-  for(const[c]of francAll(s,{minLength:3})){if(c==='und')break;let l=new Intl.Locale(c).language;l={nb:'no',nn:'no',arb:'ar',pes:'fa',cmn:'zh'}[l]||l;if(BIG.includes(l))return l}
+  const all=francAll(s,{minLength:3});
+  // Letter statistics mislead on a few Latin-script words, so short text is judged by everyday and document words.
+  if(words.join('').length<120&&/^[\u0000-\u024f\u1e00-\u1eff\s\p{P}\p{S}]*$/u.test(s)){let top='',m=0;for(const k in W){const f=W[k].split(' '),d=SHORT[k].split(' '),c=words.reduce((n,w)=>n+(d.includes(w)?2:f.includes(w)?1:0),0);if(c>m){m=c;top=k}}
+    if(m)return top;if(!/[^\u0000-\u007f\u2010-\u203a₹€£]/.test(s))return'en'}
+  for(const[c]of all){if(c==='und')break;let l=new Intl.Locale(c).language;l={nb:'no',nn:'no',arb:'ar',pes:'fa',cmn:'zh'}[l]||l;if(BIG.includes(l))return l}
   return best||'en';
 }
 const workers={};let seq=0;const waiting=new Map(),cache=new Map();

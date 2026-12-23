@@ -1,4 +1,5 @@
 import {h,picker,dropzone,okType,results,field} from './ui.js';
+import {toolIcon} from './icons.js';
 import {PDFDocument,PDFName,PDFString,degrees,PDFTextField,PDFCheckBox,PDFDropdown,PDFRadioGroup,PDFOptionList} from '@cantoo/pdf-lib';
 import {open,load,save,render,overlay,toUser,rot,visual,lines,addCanvas,wrap,stem} from './pdf.js';
 const FONT='"Helvetica Neue",Arial,"Noto Sans",sans-serif';
@@ -7,7 +8,7 @@ const START={'sign-pdf':'sign','edit-pdf-text':'edit','add-text-to-pdf':'text','
 const HINT={text:'Click the page to add text.',edit:'Click a line of text to rewrite it.',image:'Click where the image should go.',sign:'Click where the signature should go.',stamp:'Click to place the stamp.',highlight:'Drag over the passage.',white:'Drag over what to cover.',link:'Drag an area, then enter its address.',redact:'Drag over what to remove. Affected pages are rebuilt as images, so nothing stays underneath.',crop:'Drag the area to keep.'};
 export function mountVisual(root,id){
   const start=async fs=>{const f=fs.find(f=>okType(f,'.pdf'));if(!f){msg.textContent='Choose a PDF file.';return}msg.textContent='Opening…';try{await(id==='organize-pdf'?organise:id==='form-filler'?forms:edit)(root,f,id)}catch(e){msg.textContent=e.message}};
-  const msg=h('p',{className:'msg',role:'status'}),pick=picker('.pdf',false,start),z=h('div',{className:'drop'},h('h2',{},'Drop a PDF here'),h('p',{},'It opens on this device and is never uploaded.'),h('button',{className:'primary',onclick:pick},'Choose PDF'),msg);
+  const msg=h('p',{className:'msg',role:'status'}),pick=picker('.pdf',false,start),face=h('span',{className:'big'});face.innerHTML=toolIcon(id);const z=h('div',{className:'drop'},face,h('h2',{},'Drop your PDF here'),h('button',{className:'primary',onclick:pick},'Choose PDF'),h('p',{},'It opens on this device and is never uploaded.'),msg);
   dropzone(z,start);root.replaceChildren(z);
 }
 function finish(status,fn){return async e=>{const b=e.currentTarget;b.disabled=true;status.replaceChildren('Working…');try{status.replaceChildren(results([await fn()]))}catch(x){status.replaceChildren(h('p',{className:'error'},x.message))}b.disabled=false}}
