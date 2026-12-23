@@ -9,6 +9,7 @@ $('#theme').onclick=()=>{const d=(root.dataset.theme||(matchMedia('(prefers-colo
 const find=$('#find');if(find)find.oninput=()=>{const q=find.value.trim().toLowerCase();let n=0;document.querySelectorAll('.cat').forEach(c=>{let k=0;c.querySelectorAll('li').forEach(l=>{const ok=l.textContent.toLowerCase().includes(q);l.hidden=!ok;k+=ok});c.hidden=!k;n+=k});$('#none').hidden=!!n};
 const chips=$('#cats');if(chips)chips.onclick=e=>{const b=e.target.closest('button');if(!b)return;chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.cat').forEach(c=>c.classList.toggle('off',!!b.dataset.c&&c.dataset.c!==b.dataset.c))};
 const pair=$('#pair');if(pair){const r=pair.querySelector('input');r.oninput=()=>pair.style.setProperty('--x',r.value+'%');$('#demotabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#demotabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));pair.querySelector('.after').innerHTML=doc(SAMPLE[b.dataset.l],b.dataset.l)}}
+if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){root.classList.add('anim');const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{rootMargin:'0px 0px -6% 0px'});document.querySelectorAll('main>section').forEach(s=>io.observe(s))}
 if($('#bench'))bench();if($('#tool'))tool($('#tool'));
 const pics=new WeakMap(),pic=f=>{if(!pics.has(f))pics.set(f,thumb(f.name,f));return pics.get(f)};
 async function bench(){
@@ -25,7 +26,7 @@ async function bench(){
   const openL=w=>{if(side===w){shut();return}if(busy)return;side=w;panel.hidden=false;fromB.setAttribute('aria-expanded',w==='from');toB.setAttribute('aria-expanded',w==='to');search.value='';search.placeholder=w==='from'?'Translate from…':'Translate to…';drawLangs();lists.scrollTop=0;search.focus({preventScroll:true})};
   fromB.onclick=()=>openL('from');toB.onclick=()=>openL('to');search.oninput=drawLangs;
   panel.onkeydown=e=>{const o=[...lists.querySelectorAll('button')],i=o.indexOf(document.activeElement);if(e.key==='Escape')shut();else if(e.key==='Enter'&&document.activeElement===search&&search.value.trim()&&o[0]){e.preventDefault();o[0].click()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();(o[i+(e.key==='ArrowDown'?1:-1)]||search).focus()}};
-  document.addEventListener('pointerdown',e=>{if(side&&!e.target.closest('#langs,.langbar')){panel.hidden=true;fromB.setAttribute('aria-expanded',false);toB.setAttribute('aria-expanded',false);side=null}});
+  document.addEventListener('pointerdown',e=>{if(side&&!e.target.closest?.('#langs,.langbar')){panel.hidden=true;fromB.setAttribute('aria-expanded',false);toB.setAttribute('aria-expanded',false);side=null}});
   const nav=navigator.language.slice(0,2);const from=state(fromB,'auto'),to=state(toB,recent.find(c=>c!=='en')||(LANGS.some(l=>l[0]===nav)&&nav!=='en'?nav:/-IN$/i.test(navigator.language)?'hi':'es'));
   const src=()=>from.value==='auto'?(inp.value.trim()?detect(inp.value):null):from.value;
   const say=(t,err)=>{st.textContent=t;st.classList.toggle('error',!!err)};
